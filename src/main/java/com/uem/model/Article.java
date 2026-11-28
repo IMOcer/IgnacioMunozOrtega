@@ -4,6 +4,8 @@ import com.uem.Calculator;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 public class Article {
     private String name;
     private int quantity;
@@ -34,11 +36,11 @@ public class Article {
 
     public double getDiscount() { return discount; }
     public void setDiscount(double discount) { this.discount = discount; }
-
+    @JsonIgnore 
     public double getGrossAmount() {
         return calculator.multiply(quantity, price);
     }
-
+    @JsonIgnore 
     public double getDiscountedAmount() {
         return calculator.multiply(getGrossAmount(), 1 - discount / 100);
     }

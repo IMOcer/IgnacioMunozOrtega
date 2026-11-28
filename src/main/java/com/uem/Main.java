@@ -1,26 +1,24 @@
 package com.uem;
 
-import java.io.IOException;
-import java.io.InputStream;
 import java.util.List;
 
 import javax.swing.SwingUtilities;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+
 import com.uem.controller.OrderController;
 import com.uem.model.Order;
+import com.uem.Repository.OrderRepository;
 import com.uem.view.OrderView;
 
 public class Main {
 
     private static final Logger log = LoggerFactory.getLogger(Main.class);
-    
 
     public static void main(String[] args) {
-        List<Order> orders = loadOrders();
+        OrderRepository repository = new OrderRepository();
+        List<Order> orders = repository.load();
         log.debug("Total orders loaded: {}", orders.size());
         for (Order order : orders) {
             log.debug("Loaded order: {}", order.getId());
@@ -29,19 +27,7 @@ public class Main {
         // Initialize MVC
         SwingUtilities.invokeLater(() -> {
             OrderView view = new OrderView();
-            new OrderController(view, orders);
+            new OrderController(view, orders, repository);
         });
-    }
-
-    private static List<Order> loadOrders() {
-        ObjectMapper mapper = new ObjectMapper();
-        try (InputStream input = Main.class.getResourceAsStream("/orders.json")) {
-            if (input == null) {
-                throw new IllegalStateException("No se encuentra orders.json en resources");
-            }
-            return mapper.readValue(input, new TypeReference<List<Order>>() {});
-        } catch (IOException e) {
-            throw new IllegalStateException("Error leyendo orders.json", e);
-        }
     }
 }

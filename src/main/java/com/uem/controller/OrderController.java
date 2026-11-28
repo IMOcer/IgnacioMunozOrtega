@@ -9,6 +9,7 @@ import com.uem.Searcher;
 import com.uem.model.Order;
 import com.uem.Service.ExchangeRateService;
 import com.uem.view.OrderView;
+import com.uem.Repository.OrderRepository;
 
 public class OrderController {
 
@@ -23,10 +24,11 @@ public class OrderController {
     
     ExchangeRateService exchangeRateService;
 
-    public OrderController(OrderView view, List<Order> orders) {
-        //Initialize attributes
+     OrderRepository repository;                    
+        public OrderController(OrderView view, List<Order> orders, OrderRepository repository) {
         this.view = view;
         this.orders = orders;
+        this.repository = repository;               
         this.searcher = new Searcher();
         this.exchangeRateService = new ExchangeRateService();
 
