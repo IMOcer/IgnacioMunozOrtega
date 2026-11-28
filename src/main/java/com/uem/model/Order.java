@@ -1,6 +1,8 @@
 package com.uem.model;
 
 import java.util.List;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 
 public class Order {
     private String id;
@@ -20,6 +22,8 @@ public class Order {
     public List<Article> getArticles() { return articles; }
     public void setArticles(List<Article> articles) { this.articles = articles; }
 
+      
+    @JsonIgnore
     public double getGrossTotal() {
         double total = 0;
         for (Article article : articles) {
@@ -27,7 +31,7 @@ public class Order {
         }
         return total;
     }
-
+    @JsonIgnore
     public double getDiscountedTotal() {
         double total = 0;
         for (Article article : articles) {
