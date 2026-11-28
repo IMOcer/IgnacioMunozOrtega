@@ -39,6 +39,7 @@ public class OrderController {
 
         view.getSearchButton().addActionListener(e -> searchOrder());
         view.getNewButton().addActionListener(e -> createOrder());
+        view.getDeleteButton().addActionListener(e -> deleteOrder());
         view.getIdList().addListSelectionListener(e -> {
             
             String id = view.getSelectedListId();
@@ -75,7 +76,7 @@ public class OrderController {
     private void refreshIdList() {
         view.showOrderIds(orders.stream().map(Order::getId).toList());
     }
-        // Guarda la lista en el JSON; si falla avisa al usuario y devuelve false
+        
     private boolean saveOrders() {
         try {
             repository.save(orders);
@@ -88,10 +89,10 @@ public class OrderController {
     }
 
     private void createOrder() {
-        // El formulario comprueba con esta función que el id no exista ya
+       
         Order newOrder = view.showOrderForm(id -> searcher.findOrderById(id, orders) != null);
         if (newOrder == null) {
-            return; // cancelado
+            return; 
         }
 
         orders.add(newOrder);
@@ -103,5 +104,24 @@ public class OrderController {
         log.info("Order created: {}", newOrder.getId());
         refreshIdList();
         showOrder(newOrder.getId());
+    }
+        private void deleteOrder() {
+        if (currentOrder == null || !view.confirmDelete(currentOrder.getId())) {
+            return;
+        }
+
+        Order deleted = currentOrder;
+        int index = orders.indexOf(deleted);
+        orders.remove(index);
+        if (!saveOrders()) {
+            orders.add(index, deleted);
+            return;
+        }
+
+        log.info("Order deleted: {}", deleted.getId());
+        currentOrder = null;
+        refreshIdList();
+        view.setOrderActionsEnabled(false);
+        view.displayMessage("Order " + deleted.getId() + " deleted.");
     }
 }

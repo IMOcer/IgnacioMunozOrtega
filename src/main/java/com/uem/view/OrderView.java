@@ -138,5 +138,11 @@ public class OrderView extends JFrame {
     public Order showOrderForm(Predicate<String> idExists) {
         return new OrderFormDialog(this, null, idExists).showDialog();
     }
+    public boolean confirmDelete(String id) {
+        int answer = JOptionPane.showConfirmDialog(this,
+                "Delete order " + id + "? This cannot be undone.",
+                "Delete order", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        return answer == JOptionPane.YES_OPTION;
+    }
 
 }
