@@ -6,49 +6,102 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.uem.Searcher;
-import com.uem.model.Order;
 import com.uem.Service.ExchangeRateService;
-import com.uem.view.OrderView;
+import com.uem.model.Order;
 import com.uem.Repository.OrderRepository;
+import com.uem.view.OrderView;
+import java.io.IOException;
 
 public class OrderController {
 
     private static final Logger log = LoggerFactory.getLogger(OrderController.class);
 
-    
     OrderView view;
-    
+
     List<Order> orders;
 
     Searcher searcher;
-    
+
     ExchangeRateService exchangeRateService;
 
-     OrderRepository repository;                    
-        public OrderController(OrderView view, List<Order> orders, OrderRepository repository) {
+    OrderRepository repository;
+
+    
+    Order currentOrder;
+
+    public OrderController(OrderView view, List<Order> orders, OrderRepository repository) {
+        
         this.view = view;
         this.orders = orders;
-        this.repository = repository;               
+        this.repository = repository;
         this.searcher = new Searcher();
         this.exchangeRateService = new ExchangeRateService();
 
-        //Adding action listener to the search button, call searchOrder on click
         view.getSearchButton().addActionListener(e -> searchOrder());
+        view.getNewButton().addActionListener(e -> createOrder());
+        view.getIdList().addListSelectionListener(e -> {
+            
+            String id = view.getSelectedListId();
+            if (!e.getValueIsAdjusting() && id != null) {
+                showOrder(id);
+            }
+        });
+
+        refreshIdList();
     }
 
     private void searchOrder() {
-        String id = view.getSearchId();
+        view.clearListSelection();
+        showOrder(view.getSearchId());
+    }
 
+    private void showOrder(String id) {
         Order order = searcher.findOrderById(id, orders);
 
         if (order != null) {
             log.info("Order found: {}", id);
-            // Se consulta en cada búsqueda para tener el tipo de cambio del momento
+            currentOrder = order;
             Double rate = exchangeRateService.getEurToUsdRate();
             view.displayOrder(order, rate);
+            view.setOrderActionsEnabled(true);
         } else {
             log.info("Order not found: {}", id);
+            currentOrder = null;
             view.displayMessage("Order not found.");
+            view.setOrderActionsEnabled(false);
         }
+    }
+
+    private void refreshIdList() {
+        view.showOrderIds(orders.stream().map(Order::getId).toList());
+    }
+        // Guarda la lista en el JSON; si falla avisa al usuario y devuelve false
+    private boolean saveOrders() {
+        try {
+            repository.save(orders);
+            return true;
+        } catch (IOException e) {
+            log.error("No se pudieron guardar los pedidos", e);
+            view.showError("Could not save orders: " + e.getMessage());
+            return false;
+        }
+    }
+
+    private void createOrder() {
+        // El formulario comprueba con esta función que el id no exista ya
+        Order newOrder = view.showOrderForm(id -> searcher.findOrderById(id, orders) != null);
+        if (newOrder == null) {
+            return; // cancelado
+        }
+
+        orders.add(newOrder);
+        if (!saveOrders()) {
+            orders.remove(newOrder);
+            return;
+        }
+
+        log.info("Order created: {}", newOrder.getId());
+        refreshIdList();
+        showOrder(newOrder.getId());
     }
 }

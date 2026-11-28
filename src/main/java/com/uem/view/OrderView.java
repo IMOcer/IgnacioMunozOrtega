@@ -6,6 +6,7 @@ import com.uem.model.Order;
 import java.awt.*;
 import java.net.URL;
 import java.util.List;
+import java.util.function.Predicate;
 
 public class OrderView extends JFrame {
     private JTextField searchField = new JTextField(10);
@@ -129,4 +130,13 @@ public class OrderView extends JFrame {
     public void displayMessage(String message) {
         resultArea.setText(message);
     }
+
+    public void showError(String message) {
+        JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
+    }
+
+    public Order showOrderForm(Predicate<String> idExists) {
+        return new OrderFormDialog(this, null, idExists).showDialog();
+    }
+
 }
