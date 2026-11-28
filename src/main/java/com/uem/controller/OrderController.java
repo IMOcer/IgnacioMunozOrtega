@@ -11,6 +11,7 @@ import com.uem.model.Order;
 import com.uem.Repository.OrderRepository;
 import com.uem.view.OrderView;
 import java.io.IOException;
+import com.uem.model.Article;
 
 public class OrderController {
 
@@ -40,6 +41,7 @@ public class OrderController {
         view.getSearchButton().addActionListener(e -> searchOrder());
         view.getNewButton().addActionListener(e -> createOrder());
         view.getDeleteButton().addActionListener(e -> deleteOrder());
+        view.getEditButton().addActionListener(e -> editOrder());
         view.getIdList().addListSelectionListener(e -> {
             
             String id = view.getSelectedListId();
@@ -123,5 +125,25 @@ public class OrderController {
         refreshIdList();
         view.setOrderActionsEnabled(false);
         view.displayMessage("Order " + deleted.getId() + " deleted.");
+    }
+        private void editOrder() {
+        if (currentOrder == null) {
+            return;
+        }
+
+        Order edited = view.showEditForm(currentOrder);
+        if (edited == null) {
+            return; // cancelado
+        }
+
+        List<Article> previousArticles = currentOrder.getArticles();
+        currentOrder.setArticles(edited.getArticles());
+        if (!saveOrders()) {
+            currentOrder.setArticles(previousArticles);
+            return;
+        }
+
+        log.info("Order edited: {}", currentOrder.getId());
+        showOrder(currentOrder.getId());
     }
 }

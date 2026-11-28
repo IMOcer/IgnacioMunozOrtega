@@ -144,5 +144,8 @@ public class OrderView extends JFrame {
                 "Delete order", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
         return answer == JOptionPane.YES_OPTION;
     }
+    public Order showEditForm(Order order) {
+        return new OrderFormDialog(this, order, id -> false).showDialog();
+    }
 
 }
