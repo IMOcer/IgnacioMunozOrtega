@@ -131,6 +131,11 @@ public class OrderView extends JFrame {
         resultArea.setText(message);
     }
 
+    public String getResultText() {
+        return resultArea.getText();
+    }
+
+
     public void showError(String message) {
         JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
     }
