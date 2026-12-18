@@ -5,6 +5,11 @@ import java.util.List;
 
 import com.uem.Searcher;
 
+import com.uem.model.Order;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class SearcherTestCase {
@@ -99,5 +104,21 @@ public class SearcherTestCase {
         List<String> list = List.of("apple", "banana", "cherry");
 
         assertEquals(true, searcher.searchExactPhrase("banana", list));
+    }
+
+        @Test
+    void searchExactPhraseNotExistsTest() {
+        assertFalse(searcher.searchExactPhrase("grape", List.of("apple", "banana")));
+    }
+
+    @Test
+    void findOrderByIdFoundTest() {
+        Order order = new Order("O1", List.of());
+        assertSame(order, searcher.findOrderById("O1", List.of(order)));
+    }
+
+    @Test
+    void findOrderByIdNotFoundTest() {
+        assertNull(searcher.findOrderById("X", List.of(new Order("O1", List.of()))));
     }
 }
